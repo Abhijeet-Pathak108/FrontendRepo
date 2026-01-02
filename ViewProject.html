@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Assigned Projects</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 30px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .search-box {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 8px;
+            width: 200px;
+        }
+
+        button {
+            padding: 8px 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #343a40;
+            color: white;
+        }
+
+        .message {
+            margin-top: 15px;
+            text-align: center;
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Assigned Projects</h2>
+
+<div class="search-box">
+    <input type="number" id="employeeId" placeholder="Enter Employee ID" />
+    <button onclick="loadProjects()">View Projects</button>
+</div>
+
+<table id="projectsTable" style="display:none;">
+    <thead>
+        <tr>
+            <th>Project ID</th>
+            <th>Project Name</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+        </tr>
+    </thead>
+    <tbody id="projectsBody"></tbody>
+</table>
+
+<div class="message" id="message"></div>
+
+<script>
+async function loadProjects() {
+
+    const employeeId = document.getElementById("employeeId").value;
+    const message = document.getElementById("message");
+    const table = document.getElementById("projectsTable");
+    const tbody = document.getElementById("projectsBody");
+
+    message.innerText = "";
+    table.style.display = "none";
+    tbody.innerHTML = "";
+
+    if (!employeeId) {
+        message.innerText = "Please enter Employee ID";
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `http://localhost:8089/fa/employee/view-projects/${employeeId}`,
+            {
+                method: "GET",
+                credentials: "include" // 🔥 session required
+            }
+        );
+
+        if (response.status === 401 || response.status === 403) {
+            throw new Error("You are not authorized to view these projects");
+        }
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch projects");
+        }
+
+        const projects = await response.json();
+
+        if (projects.length === 0) {
+            message.innerText = "No projects assigned to this employee";
+            return;
+        }
+
+        projects.forEach(p => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${p.projectId}</td>
+                <td>${p.projectName}</td>
+                <td>${p.startDate ?? "-"}</td>
+                <td>${p.endDate ?? "-"}</td>
+            `;
+            tbody.appendChild(row);
+        });
+
+        table.style.display = "table";
+
+    } catch (error) {
+        message.innerText = error.message;
+    }
+}
+</script>
+
+</body>
+</html>

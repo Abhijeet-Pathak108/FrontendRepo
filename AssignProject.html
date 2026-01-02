@@ -1,0 +1,254 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Assign Project</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .assign-box {
+            background: #ffffff;
+            padding: 25px;
+            width: 350px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .message {
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="assign-box">
+    <h2>Assign Project to Employee</h2>
+
+    <input type="number" id="projectId" placeholder="Project ID" />
+    <input type="number" id="employeeId" placeholder="Employee ID" />
+
+    <button onclick="assignProject()">Assign Project</button>
+
+    <div class="message" id="message"></div>
+</div>
+
+<script>
+    async function assignProject() {
+
+        const projectId = document.getElementById("projectId").value;
+        const employeeId = document.getElementById("employeeId").value;
+        const message = document.getElementById("message");
+
+        message.innerText = "";
+
+        if (!projectId || !employeeId) {
+            message.style.color = "red";
+            message.innerText = "Both Project ID and Employee ID are required";
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `http://localhost:8089/fa/manager/assign-project/${projectId}/${employeeId}`,
+                {
+                    method: "POST",
+                    credentials: "include"   // 🔥 required for session auth
+                }
+            );
+
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error(text || "Assignment failed");
+            }
+
+            const result = await response.text();
+            message.style.color = "green";
+            message.innerText = result;
+
+        } catch (error) {
+            message.style.color = "red";
+            message.innerText = error.message;
+        }
+    }
+</script>
+
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Assign Project</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .assign-box {
+            background: white;
+            padding: 25px;
+            width: 380px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        select, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="assign-box">
+    <h2>Assign Project to Employee</h2>
+
+    <select id="employeeSelect">
+        <option value="">-- Select Employee --</option>
+    </select>
+
+    <select id="projectSelect">
+        <option value="">-- Select Project --</option>
+    </select>
+
+    <button onclick="assignProject()">Assign Project</button>
+
+    <div class="message" id="message"></div>
+</div>
+
+<script>
+const EMPLOYEE_API = "http://localhost:8089/fa/manager/employees";
+const PROJECT_API  = "http://localhost:8089/fa/manager/projects";
+
+async function loadEmployees() {
+    const res = await fetch(EMPLOYEE_API, { credentials: "include" });
+    const employees = await res.json();
+
+    const empSelect = document.getElementById("employeeSelect");
+    employees.forEach(e => {
+        const opt = document.createElement("option");
+        opt.value = e.employeeId;
+        opt.text  = `${e.employeeId} - ${e.name}`;
+        empSelect.appendChild(opt);
+    });
+}
+
+async function loadProjects() {
+    const res = await fetch(PROJECT_API, { credentials: "include" });
+    const projects = await res.json();
+
+    const projSelect = document.getElementById("projectSelect");
+    projects.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.projectId;
+        opt.text  = `${p.projectId} - ${p.projectName}`;
+        projSelect.appendChild(opt);
+    });
+}
+
+async function assignProject() {
+    const employeeId = document.getElementById("employeeSelect").value;
+    const projectId  = document.getElementById("projectSelect").value;
+    const message = document.getElementById("message");
+
+    message.innerText = "";
+
+    if (!employeeId || !projectId) {
+        message.style.color = "red";
+        message.innerText = "Please select both Employee and Project";
+        return;
+    }
+
+    try {
+        const res = await fetch(
+            `http://localhost:8089/fa/manager/assign-project/${projectId}/${employeeId}`,
+            {
+                method: "POST",
+                credentials: "include"
+            }
+        );
+
+        if (!res.ok) {
+            const text = await res.text();
+            throw new Error(text || "Assignment failed");
+        }
+
+        message.style.color = "green";
+        message.innerText = "Project assigned successfully";
+
+    } catch (err) {
+        message.style.color = "red";
+        message.innerText = err.message;
+    }
+}
+
+// 🔥 Load dropdowns on page load
+loadEmployees();
+loadProjects();
+</script>
+
+</body>
+</html>
+

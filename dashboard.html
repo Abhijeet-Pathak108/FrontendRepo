@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f8;
+        }
+
+        .navbar {
+            background: #343a40;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar button {
+            background: #dc3545;
+            border: none;
+            padding: 8px 12px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h3>Welcome to Dashboard</h3>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h4>User Actions</h4>
+        <ul>
+            <li><a href="ViewProject.html">View Projects</a></li>
+            <li><a href="AssignProject.html">Assign Projects</a> </li>
+            <li>Manage Employees</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h4>Status</h4>
+        <p>You are logged in successfully.</p>
+    </div>
+</div>
+
+<script>
+    function logout() {
+        fetch("http://localhost:8089/fa/logout", {
+            method: "POST",
+            credentials: "include"
+        }).finally(() => {
+            window.location.href = "login.html";
+        });
+    }
+</script>
+
+<script>
+function autoLogoutOnExpiry() {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  const payload = JSON.parse(atob(token.split(".")[1]));
+  const expiryTime = payload.exp * 1000; // seconds → ms
+  const remainingTime = expiryTime - Date.now();
+
+  if (remainingTime <= 0) {
+    logout();
+  } else {
+    setTimeout(logout, remainingTime);
+  }
+}
+
+function logout() {
+  localStorage.removeItem("token");
+  alert("Session expired. Please login again.");
+  window.location.href = "login.html";
+}
+
+autoLogoutOnExpiry();
+</script>
+
+
+<script>
+fetch("http://localhost:8090/auth/home", {
+  headers: {
+    "Authorization": "Bearer " + localStorage.getItem("token")
+  }
+})
+.then(response => {
+  if (response.status === 401) {
+    localStorage.removeItem("token");
+    window.location.href = "login.html";
+  }
+  return response.text();
+})
+.then(data => console.log(data))
+.catch(err => console.log(err));
+</script>
+
+
+</body>
+</html>

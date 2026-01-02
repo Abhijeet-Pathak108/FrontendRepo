@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Registration</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .register-box {
+            background: #ffffff;
+            padding: 25px;
+            width: 350px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        .message {
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-box">
+    <h2>Register</h2>
+
+    <input type="text" id="username" placeholder="Username" />
+    <input type="password" id="password" placeholder="Password" />
+
+    <select id="role">
+        <option value="">-- Select Role --</option>
+        <option value="ROLE_ADMIN">Admin</option>
+        <option value="ROLE_MANAGER">Manager</option>
+        <option value="ROLE_EMPLOYEE">Employee</option>
+    </select>
+
+    <button onclick="register()">Register</button>
+    <div>
+        <a href="login.html">Already have a account!!Login</a>
+    </div>
+
+    <div class="message" id="message"></div>
+</div>
+
+<script>
+    function register() {
+
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+        const role = document.getElementById("role").value;
+
+        if (!username || !password || !role) {
+            document.getElementById("message").innerText = "All fields are required";
+            document.getElementById("message").style.color = "red";
+            return;
+        }
+
+        fetch("http://localhost:8089/fa/home/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: username,
+                passwordHash: password,  // raw password
+                role: role
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.text().then(text => { throw new Error(text); });
+            }
+            return response.text();
+        })
+        .then(data => {
+            document.getElementById("message").style.color = "green";
+            document.getElementById("message").innerText = data;
+        })
+        .catch(error => {
+            document.getElementById("message").style.color = "red";
+            document.getElementById("message").innerText =
+                error.message || "Registration failed";
+                // alert(error.message);
+        });
+    }
+</script>
+
+</body>
+</html>
